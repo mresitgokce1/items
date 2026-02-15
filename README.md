@@ -24,7 +24,7 @@ Production-ready RESTful API built with **FastAPI**, **PostgreSQL**, and **Redis
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/mresitgokce1/items.git
 cd comdigital-case
 
 # Copy environment file
