@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Index, String
+from sqlalchemy import String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -17,7 +17,3 @@ class User(Base, TimestampMixin):
     last_name: Mapped[str] = mapped_column(String(100), nullable=False)
 
     items = relationship("Item", back_populates="user", cascade="all, delete-orphan")
-
-    __table_args__ = (
-        Index("ix_users_email", "email"),
-    )

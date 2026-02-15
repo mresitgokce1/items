@@ -16,7 +16,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
 
         start_time = time.perf_counter()
 
-        logger.info(
+        await logger.info(
             "request_started",
             request_id=request_id,
             method=request.method,
@@ -28,7 +28,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
         except Exception as exc:
             duration = time.perf_counter() - start_time
-            logger.error(
+            await logger.error(
                 "request_failed",
                 request_id=request_id,
                 method=request.method,
@@ -39,7 +39,7 @@ class LoggingMiddleware(BaseHTTPMiddleware):
             raise
 
         duration = time.perf_counter() - start_time
-        logger.info(
+        await logger.info(
             "request_completed",
             request_id=request_id,
             method=request.method,

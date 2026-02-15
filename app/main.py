@@ -33,10 +33,10 @@ logger = structlog.get_logger()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("application_startup", env=settings.APP_ENV)
+    await logger.info("application_startup", env=settings.APP_ENV)
     yield
     await close_redis()
-    logger.info("application_shutdown")
+    await logger.info("application_shutdown")
 
 
 app = FastAPI(
@@ -65,9 +65,13 @@ app.include_router(analytics_router, prefix=settings.API_PREFIX)
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    errors = exc.errors()
+    errors = []
+    for err in exc.errors():
+        clean_err = {k: v for k, v in err.items() if k != "ctx"}
+        clean_err["loc"] = [str(loc) for loc in clean_err.get("loc", [])]
+        errors.append(clean_err)
     first_error = errors[0] if errors else {}
-    field = ".".join(str(loc) for loc in first_error.get("loc", []))
+    field = ".".join(first_error.get("loc", []))
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content={
@@ -81,7 +85,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    logger.error("unhandled_exception", error=str(exc), path=request.url.path)
+    await logger.error("unhandled_exception", error=str(exc), path=request.url.path)
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={
